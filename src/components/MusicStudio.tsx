@@ -80,7 +80,7 @@ const DEFAULT_STARTER_TRACK: GeneratedTrack = {
   keySignature: "C Major",
   bars: 8,
   description:
-    "A gentle, uplifting sanctuary melody composed and refined by The Angels Tec AI.",
+    "A gentle, uplifting sanctuary melody composed and tuned by The Angels Tec.",
   angelsTecIntro:
     "I tuned these crystalline chords and ocean-glow melodies for you—press play whenever you want to hear the sanctuary theme!",
   lyrics:
@@ -101,7 +101,7 @@ const DEFAULT_STARTER_TRACK: GeneratedTrack = {
       ],
     },
   ],
-  deliveredBy: "The Angels Tec AI",
+  deliveredBy: "Free.ai · The Angels Tec",
   chords: [
     { bar: 0, name: "Cmaj7", midis: [60, 64, 67, 71] },
     { bar: 1, name: "Am7", midis: [57, 60, 64, 67] },
@@ -613,7 +613,7 @@ export const MusicStudio: React.FC<MusicStudioProps> = ({
                 Song &amp; Rap Studio
               </h1>
               <p className="text-sm text-[#4D627A] mt-1">
-                Ask for any song, rap, or beat—sent to Gemini AI to compose, sing &amp; rap, and played live inside The Angels Tec.
+                Ask for any song, rap, or beat—composed with Free.ai and played live inside The Angels Tec.
               </p>
             </div>
 
@@ -689,7 +689,7 @@ export const MusicStudio: React.FC<MusicStudioProps> = ({
               >
                 <Mic2 className="w-3.5 h-3.5" />
                 <span>
-                  {includeVocals ? "Gemini AI Vocals: On" : "Vocals: Off"}
+                  {includeVocals ? "Vocals: On" : "Vocals: Off"}
                 </span>
               </button>
             )}
@@ -812,7 +812,7 @@ export const MusicStudio: React.FC<MusicStudioProps> = ({
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="text-[#0369A1] font-semibold">
-                        Gemini Vocals
+                        Studio Vocals
                       </span>
                     </>
                   )}
@@ -854,23 +854,21 @@ export const MusicStudio: React.FC<MusicStudioProps> = ({
               </div>
             </div>
 
-            {/* Companion Note from The Angels Tec AI */}
             {activeTrack.angelsTecIntro && (
               <div className="rounded-xl bg-[#EEF7FE] border border-[#BAE6FD] px-4 py-3 text-sm text-[#0C4A6E] leading-relaxed">
-                <span className="font-semibold">The Angels Tec AI: </span>
+                <span className="font-semibold">The Angels Tec: </span>
                 {activeTrack.angelsTecIntro}
               </div>
             )}
 
-            {/* Direct Gemini AI Vocal Audio Track Player (when vocal audio is attached) */}
             {activeTrack.vocalAudioBase64 && (
               <div className="rounded-xl bg-[#F0F7FD] border border-[#BAE6FD] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#0C4A6E]">
                   <Mic2 className="w-4 h-4 text-[#0284C7] shrink-0" />
                   <span>
                     {activeTrack.mode === "rap"
-                      ? "Gemini AI Rapping Track"
-                      : "Gemini AI Singing Track"}
+                      ? "Studio Rapping Track"
+                      : "Studio Singing Track"}
                   </span>
                 </div>
                 <audio

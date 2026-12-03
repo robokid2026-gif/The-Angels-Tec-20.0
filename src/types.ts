@@ -77,11 +77,7 @@ export type ZenCadenceId = "coherent" | "box" | "478";
 
 export type ZenSoundPreset = "celestial" | "ocean" | "rain";
 
-export type ChatModelId =
-  | "gemini-3.1-flash-lite"
-  | "gemini-4-hydrogen"
-  | "gemini-4-neon"
-  | "gemini-4-carbon";
+export type ChatModelId = "free-ai" | "free-ai-thinking";
 
 export type ChatGroundingMode = "search" | "maps";
 

@@ -93,20 +93,19 @@ const MODEL_OPTIONS: Array<{
   label: string;
   tierNote: string;
 }> = [
-  { id: "gemini-3.1-flash-lite", label: "Angels Swift", tierNote: "Instant" },
-  { id: "gemini-4-hydrogen", label: "Angels Core", tierNote: "Balanced" },
-  { id: "gemini-4-neon", label: "Angels Pro", tierNote: "Creative" },
-  { id: "gemini-4-carbon", label: "Angels Deep", tierNote: "Deep Reason" },
+  { id: "free-ai", label: "Free.ai (Qwen 3.6)", tierNote: "Fast · Vision-ready" },
+  { id: "free-ai-thinking", label: "Free.ai Thinking", tierNote: "DeepSeek-R1 Reasoning" },
 ];
 
-const MODEL_DISPLAY_LABEL: Record<string, string> = Object.fromEntries(
-  MODEL_OPTIONS.map((opt) => [opt.id, opt.label])
-);
+const MODEL_DISPLAY_LABEL: Record<string, string> = {
+  "free-ai": "Free.ai",
+  "free-ai-thinking": "Free.ai Thinking",
+};
 
 const STARTER_PROMPTS = [
-  "What is the latest world news today?",
+  "Explain how ocean currents shape Earth's climate",
   "What is the weather forecast today?",
-  "Give me Wikipedia and news links about ocean exploration",
+  "Write a short uplifting poem about curiosity and learning",
   "I am stressed about my day, can you cheer me up?",
 ];
 
@@ -455,32 +454,6 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
     }
     return { search: false, maps: false, emotions: false, lightning: false };
   });
-  const [hiddenTiers, setHiddenTiers] = useState<Record<ChatModelId, boolean>>(
-    () => {
-      try {
-        const raw = localStorage.getItem("angels-tec-hidden-tiers-v1");
-        if (raw) {
-          const parsed = JSON.parse(raw) as Partial<
-            Record<ChatModelId, boolean>
-          >;
-          return {
-            "gemini-3.1-flash-lite": Boolean(parsed["gemini-3.1-flash-lite"]),
-            "gemini-4-hydrogen": Boolean(parsed["gemini-4-hydrogen"]),
-            "gemini-4-neon": Boolean(parsed["gemini-4-neon"]),
-            "gemini-4-carbon": Boolean(parsed["gemini-4-carbon"]),
-          };
-        }
-      } catch {
-        // Ignore storage errors
-      }
-      return {
-        "gemini-3.1-flash-lite": false,
-        "gemini-4-hydrogen": false,
-        "gemini-4-neon": false,
-        "gemini-4-carbon": false,
-      };
-    }
-  );
   const [isDragOver, setIsDragOver] = useState(false);
   const [readingMessageId, setReadingMessageId] = useState<string | null>(null);
 
@@ -494,17 +467,6 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       // Ignore storage errors
     }
   }, [hiddenModes]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        "angels-tec-hidden-tiers-v1",
-        JSON.stringify(hiddenTiers)
-      );
-    } catch {
-      // Ignore storage errors
-    }
-  }, [hiddenTiers]);
 
   useEffect(() => {
     if (!showControlsMenu) return;
@@ -554,34 +516,6 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   ) => {
     soundEffects.playClick();
     setHiddenModes((prev) => ({ ...prev, [key]: hide }));
-  };
-
-  const anyTierVisible = MODEL_OPTIONS.some((opt) => !hiddenTiers[opt.id]);
-  const anyTierHidden = MODEL_OPTIONS.some((opt) => hiddenTiers[opt.id]);
-
-  const hideAllTiers = () => {
-    soundEffects.playClick();
-    setHiddenTiers({
-      "gemini-3.1-flash-lite": true,
-      "gemini-4-hydrogen": true,
-      "gemini-4-neon": true,
-      "gemini-4-carbon": true,
-    });
-  };
-
-  const showAllTiers = () => {
-    soundEffects.playClick();
-    setHiddenTiers({
-      "gemini-3.1-flash-lite": false,
-      "gemini-4-hydrogen": false,
-      "gemini-4-neon": false,
-      "gemini-4-carbon": false,
-    });
-  };
-
-  const toggleSingleTierVisibility = (id: ChatModelId, hide: boolean) => {
-    soundEffects.playClick();
-    setHiddenTiers((prev) => ({ ...prev, [id]: hide }));
   };
   const speechSessionRef = useRef(0);
   const companionModeRef = useRef<CompanionMode>(companionMode);
@@ -909,7 +843,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                       <WeatherWidget weather={msg.weather} />
                     )}
 
-                        {/* Grounding & Direct External Sources (Wikipedia, News Channels, Google Search, Maps) */}
+                        {/* Optional External Sources */}
                         {!isUser &&
                           msg.groundingSources &&
                           msg.groundingSources.length > 0 && (
@@ -1008,20 +942,14 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                       <>
                         <span aria-hidden="true">·</span>
                         <span>
-                          {MODEL_DISPLAY_LABEL[msg.modelUsed] || "Angels Tec AI"}
+                          {MODEL_DISPLAY_LABEL[msg.modelUsed] || "Free.ai"}
                         </span>
-                      </>
-                    )}
-                    {!isUser && msg.groundingMode === "search" && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>Google Search</span>
                       </>
                     )}
                     {!isUser && msg.groundingMode === "maps" && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span>Google Maps</span>
+                        <span>Location Context</span>
                       </>
                     )}
                     {!isUser && msg.weather && (
@@ -1099,11 +1027,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                     <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] animate-bounce" />
                   </span>
                   <span>
-                    {groundingMode === "maps"
-                      ? "Checking Google Maps..."
-                      : fastMode
-                        ? "Searching live web..."
-                        : "Searching & thinking..."}
+                    {selectedModel === "free-ai-thinking"
+                      ? "Free.ai is thinking deeply..."
+                      : "Free.ai is responding..."}
                   </span>
                 </div>
               )}
@@ -1117,16 +1043,18 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         <div className={isMobileLayout ? "px-2.5 pb-2" : "px-3 sm:px-5 lg:px-6 pb-2"}>
           <div className="max-w-7xl mx-auto rounded-xl bg-red-50 border border-red-200 px-4 py-2.5 flex items-center justify-between gap-3 text-sm text-red-800">
             <span>{errorMessage || voiceError}</span>
-            <button
-              type="button"
-              onClick={() => {
-                soundEffects.playClick();
-                onDismissError();
-              }}
-              className="text-xs font-semibold text-red-700 hover:text-red-900 px-2 py-1 rounded-lg hover:bg-red-100 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Dismiss
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEffects.playClick();
+                  onDismissError();
+                }}
+                className="text-xs font-semibold text-red-700 hover:text-red-900 px-2 py-1 rounded-lg hover:bg-red-100 whitespace-nowrap cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1240,7 +1168,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                           Controls
                         </h2>
                         <p className="text-[11px] text-[#6B8199]">
-                          Model tiers, modes, moods, and doodle gesture controls
+                          Free.ai models, modes, moods, and doodle gesture controls
                         </p>
                       </div>
                     </div>
@@ -1255,100 +1183,48 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
                   </div>
 
                   <div className="overflow-y-auto thin-scrollbar pt-3 space-y-4">
-                    {/* 1. Model Tiers (Angels Swift, Angels Core, Angels Pro, Angels Deep) with Hide/Show */}
+                    {/* 1. AI Engine (Free.ai) */}
                     <div>
                       <div className="flex items-center justify-between gap-2 pb-2">
                         <span className="text-[11px] font-semibold uppercase tracking-wider text-[#556B82]">
-                          Angels Tec Tier (Swift &amp; Modes)
+                          Free.ai Engine
                         </span>
-                        <div className="inline-flex items-center gap-1.5">
-                          {anyTierVisible && (
-                            <button
-                              type="button"
-                              onClick={hideAllTiers}
-                              className="h-7 px-2.5 rounded-lg border border-[#DCE6F2] bg-white hover:bg-red-50 hover:border-red-200 text-[11px] font-semibold text-[#4D627A] hover:text-red-700 inline-flex items-center gap-1 cursor-pointer transition-colors"
-                            >
-                              <EyeOff className="w-3 h-3" />
-                              <span>Hide All</span>
-                            </button>
-                          )}
-                          {anyTierHidden && (
-                            <button
-                              type="button"
-                              onClick={showAllTiers}
-                              className="h-7 px-2.5 rounded-lg border border-[#7DD3FC] bg-[#E8F4FD] hover:bg-[#D8EEFC] text-[11px] font-semibold text-[#0369A1] inline-flex items-center gap-1 cursor-pointer transition-colors"
-                            >
-                              <Eye className="w-3 h-3" />
-                              <span>Show All</span>
-                            </button>
-                          )}
-                        </div>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {MODEL_OPTIONS.map((opt) => {
                           const active = selectedModel === opt.id;
-                          const isHidden = Boolean(hiddenTiers[opt.id]);
                           return (
-                            <div
+                            <button
                               key={opt.id}
-                              className={`rounded-xl border transition-colors ${
-                                isHidden
-                                  ? "bg-[#F8FAFC] border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2"
-                                  : active
-                                    ? "bg-[#E8F4FD] border-[#38BDF8] p-2.5 space-y-2"
-                                    : "bg-white border-[#DCE6F2] p-2.5 space-y-2"
+                              type="button"
+                              onClick={() => {
+                                soundEffects.playClick();
+                                onSelectModel(opt.id);
+                              }}
+                              className={`rounded-xl border p-2.5 text-left cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+                                active
+                                  ? "bg-[#E8F4FD] border-[#38BDF8]"
+                                  : "bg-[#FAFBFD] border-[#DCE6F2] hover:border-[#7DD3FC]"
                               }`}
                             >
-                              {isHidden ? (
-                                <>
-                                  <span className="text-xs font-semibold text-[#889BB0] line-through">
-                                    {opt.label}
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      toggleSingleTierVisibility(opt.id, false)
-                                    }
-                                    className="px-2 py-0.5 rounded-md text-[11px] font-semibold border bg-white border-[#7DD3FC] text-[#0284C7] hover:bg-[#E8F4FD] cursor-pointer"
-                                  >
-                                    Show
-                                  </button>
-                                </>
-                              ) : (
-                                <div className="flex items-start justify-between gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      soundEffects.playClick();
-                                      onSelectModel(opt.id);
-                                    }}
-                                    className="flex-1 text-left cursor-pointer"
-                                  >
-                                    <div
-                                      className={`text-xs font-semibold ${
-                                        active
-                                          ? "text-[#0369A1]"
-                                          : "text-[#1E354D]"
-                                      }`}
-                                    >
-                                      {opt.label}
-                                    </div>
-                                    <div className="text-[10.5px] text-[#647D96]">
-                                      {opt.tierNote}
-                                    </div>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      toggleSingleTierVisibility(opt.id, true)
-                                    }
-                                    className="px-2 py-0.5 rounded-md text-[11px] font-semibold border bg-white border-[#DCE6F2] text-[#4D627A] hover:bg-red-50 hover:border-red-200 hover:text-red-700 cursor-pointer shrink-0"
-                                  >
-                                    Hide
-                                  </button>
+                              <div className="min-w-0">
+                                <div
+                                  className={`text-xs font-semibold truncate ${
+                                    active ? "text-[#0369A1]" : "text-[#0F1D2E]"
+                                  }`}
+                                >
+                                  {opt.label}
                                 </div>
-                              )}
-                            </div>
+                                <div className="text-[10.5px] text-[#647D96] truncate">
+                                  {opt.tierNote}
+                                </div>
+                              </div>
+                              <Sparkles
+                                className={`w-4 h-4 shrink-0 ${
+                                  active ? "text-[#0284C7]" : "text-[#94A3B8]"
+                                }`}
+                              />
+                            </button>
                           );
                         })}
                       </div>

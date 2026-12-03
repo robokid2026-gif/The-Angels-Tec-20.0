@@ -1331,14 +1331,38 @@ export const DoodleCompanion: React.FC<DoodleCompanionProps> = ({
             });
           }
         } else if (zenActive) {
-          // Tranquil centered float inside Zen Sanctuary aura rings
-          const targetZenX = vw * 0.5;
-          const targetZenY = mobileLayout ? vh * 0.42 : vh * 0.44;
+          // Gently orbit around the centered World & Zen breathing circles so the globe stays unobstructed
+          const worldEl =
+            typeof document !== "undefined"
+              ? document.querySelector<HTMLElement>('[data-zen-world-center="true"]')
+              : null;
+          const worldRect = worldEl?.getBoundingClientRect();
+          const centerX = worldRect
+            ? worldRect.left + worldRect.width * 0.5
+            : vw * 0.5;
+          const centerY = worldRect
+            ? worldRect.top + worldRect.height * 0.5
+            : mobileLayout
+              ? vh * 0.42
+              : vh * 0.44;
+          const orbitRx = mobileLayout
+            ? Math.min(136, vw * 0.34)
+            : Math.min(180, vw * 0.28);
+          const orbitRy = orbitRx * 0.78;
+          const orbitAngle = timeSec * 0.32 - Math.PI * 0.25;
+          const targetZenX = Math.max(
+            minX,
+            Math.min(maxX, centerX + Math.cos(orbitAngle) * orbitRx)
+          );
+          const targetZenY = Math.max(
+            minY,
+            Math.min(maxY, centerY + Math.sin(orbitAngle) * orbitRy)
+          );
           p.x += (targetZenX - p.x) * Math.min(1, dt * 3.8);
           p.y += (targetZenY - p.y) * Math.min(1, dt * 3.8);
           p.vx *= 0.88;
           p.vy *= 0.88;
-          p.targetTilt = Math.sin(timeSec * 0.65) * 2.2;
+          p.targetTilt = Math.sin(timeSec * 0.65) * 3.2;
         } else {
           const speedMultiplier =
             expr === "excited" || expr === "playful"
@@ -1466,8 +1490,8 @@ export const DoodleCompanion: React.FC<DoodleCompanionProps> = ({
           Math.max(0, (now - zenStartMs) / 1000),
           ZEN_CADENCES[zenCadenceId] ?? ZEN_CADENCES.coherent
         );
-        const minZenScale = mobileLayout ? 0.82 : 0.86;
-        const zenSpan = mobileLayout ? 0.5 : 0.6;
+        const minZenScale = mobileLayout ? 0.72 : 0.78;
+        const zenSpan = mobileLayout ? 0.2 : 0.24;
         pulseScale = minZenScale + breath.expansion * zenSpan;
         if (now - p.lastRippleAt > 2400) {
           p.lastRippleAt = now;

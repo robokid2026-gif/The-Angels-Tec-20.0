@@ -163,9 +163,7 @@ export default function App() {
   const [streamingText, setStreamingText] = useState("");
   const [chatError, setChatError] = useState<string | null>(null);
 
-  const [selectedModel, setSelectedModel] = useState<ChatModelId>(
-    "gemini-3.1-flash-lite"
-  );
+  const [selectedModel, setSelectedModel] = useState<ChatModelId>("free-ai");
   const [fastMode, setFastMode] = useState<boolean>(true);
   const [groundingMode, setGroundingMode] =
     useState<ChatGroundingMode>("search");
@@ -282,6 +280,8 @@ export default function App() {
     window.addEventListener("mousedown", onOutside);
     return () => window.removeEventListener("mousedown", onOutside);
   }, [showUpperModesDropdown]);
+
+
 
   // If no animated doodle beam host is mounted (e.g. Game Arcade), commit mode cleanly
   useEffect(() => {
@@ -547,6 +547,8 @@ export default function App() {
     clearError: clearVoiceError,
   } = useLiveVoice({
     companionMode: requestedCompanionMode,
+    selectedModel,
+    threadId: activeThread.id,
     onUserTranscript: (text) => {
       appendMessageToThread(activeThreadIdRef.current, {
         role: "user",
@@ -952,6 +954,7 @@ export default function App() {
             userLocation,
             attachments: attachmentsToSend,
             fastMode,
+            threadId: targetThreadId,
           }),
         });
 
@@ -972,16 +975,11 @@ export default function App() {
         let finalModelUsed: ChatModelId = selectedModel;
         let finalGroundingMode: ChatGroundingMode = groundingMode;
         let finalSources: GroundingSource[] = [];
+        let receivedDone = false;
 
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          sseBuffer += decoder.decode(value, { stream: true });
-          const frames = sseBuffer.split("\n\n");
-          sseBuffer = frames.pop() ?? "";
-
-          for (const frame of frames) {
-            const line = frame.trim();
+        const processSseFrame = (frame: string) => {
+          for (const rawLine of frame.split(/\r?\n/)) {
+            const line = rawLine.trim();
             if (!line.startsWith("data:")) continue;
             const rawJson = line.slice(5).trim();
             if (!rawJson) continue;
@@ -1001,6 +999,7 @@ export default function App() {
             } else if (evt.type === "sources" && evt.groundingSources) {
               finalSources = evt.groundingSources;
             } else if (evt.type === "done") {
+              receivedDone = true;
               if (evt.expression) finalExpr = evt.expression;
               if (evt.modelUsed) finalModelUsed = evt.modelUsed;
               if (evt.groundingMode) finalGroundingMode = evt.groundingMode;
@@ -1008,6 +1007,25 @@ export default function App() {
               throw new Error(evt.error || "Streaming response failed.");
             }
           }
+        };
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          sseBuffer += decoder.decode(value, { stream: true });
+          const frames = sseBuffer.split(/\r?\n\r?\n/);
+          sseBuffer = frames.pop() ?? "";
+          for (const frame of frames) {
+            processSseFrame(frame);
+          }
+        }
+
+        if (sseBuffer.trim()) {
+          processSseFrame(sseBuffer);
+        }
+
+        if (!receivedDone && !accumulatedReply.trim()) {
+          throw new Error("The AI stream ended before returning a reply. Please try again.");
         }
 
         const weatherData = await weatherPromise;
@@ -1708,7 +1726,9 @@ export default function App() {
                   currentExpression={resolvedExpression}
                   companionMode={requestedCompanionMode}
                   isMobileLayout={isMobileLayout}
-                  onSelectModel={setSelectedModel}
+                  onSelectModel={(model) => {
+                    setSelectedModel(model);
+                  }}
                   onToggleFastMode={() => setFastMode((v) => !v)}
                   onSelectGrounding={handleSelectGrounding}
                   onRequestLocation={requestUserLocation}

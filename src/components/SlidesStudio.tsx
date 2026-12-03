@@ -416,7 +416,7 @@ export const SlidesStudio: React.FC<SlidesStudioProps> = ({
       setRewritePrompt("");
       soundEffects.playReply("excited");
       onActivity?.("excited");
-      flashNotice("Slide refined with AI.");
+      flashNotice("Slide updated with Free.ai.");
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to rewrite slide."
@@ -1222,7 +1222,7 @@ export const SlidesStudio: React.FC<SlidesStudioProps> = ({
                 Dynamic Google Slides Studio
               </h1>
               <p className="text-sm text-[#4D627A] mt-0.5">
-                Generate presentations with AI, open &amp; edit Google Slides
+                Generate presentations with Free.ai, open &amp; edit Google Slides
                 from Drive, and present full-screen.
               </p>
             </div>
@@ -1849,13 +1849,13 @@ export const SlidesStudio: React.FC<SlidesStudioProps> = ({
                     />
                   </div>
 
-                  {/* AI Rewrite Bar */}
+                  {/* Free.ai Slide Rewrite Bar */}
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={rewritePrompt}
                       onChange={(e) => setRewritePrompt(e.target.value)}
-                      placeholder="AI instruction (e.g., Make more concise)..."
+                      placeholder="Refine with Free.ai (e.g., Add key facts)..."
                       className="flex-1 h-9 px-3 rounded-xl border border-[#DCE6F2] bg-[#F5F9FD] text-xs text-[#0F1D2E] focus:outline-none focus:border-[#38BDF8]"
                     />
                     <button
@@ -1869,7 +1869,7 @@ export const SlidesStudio: React.FC<SlidesStudioProps> = ({
                       ) : (
                         <Wand2 className="w-3.5 h-3.5" />
                       )}
-                      <span>AI Rewrite</span>
+                      <span>Free.ai Rewrite</span>
                     </button>
                   </div>
                 </div>
